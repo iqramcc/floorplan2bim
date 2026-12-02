@@ -1,0 +1,15 @@
+{
+ "description": "The ten development plans used to set thresholds by hand; excluded from every held-out table. Copied from outputs/geometry_validation/manifest.json (the list the runner read at freeze-v1).",
+ "ids": [
+  "high_quality_architectural/333",
+  "high_quality_architectural/1654",
+  "high_quality_architectural/1066",
+  "colorful/9395",
+  "colorful/1697",
+  "colorful/13826",
+  "high_quality/13812",
+  "high_quality/13847",
+  "high_quality/1354",
+  "high_quality_architectural/1107"
+ ]
+}

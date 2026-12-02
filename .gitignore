@@ -100,3 +100,9 @@ outputs/geometry_validation/
 outputs/hackathon/
 outputs/val-evaluation/
 outputs/abstract-evidence/
+
+# Model weights, pretrained backbones and evaluation intermediates are not in the repository
+checkpoints/**/*.pt
+pretrained/
+outputs/test-evaluation/
+.claude/
