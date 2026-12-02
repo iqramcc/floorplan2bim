@@ -1,0 +1,9 @@
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+opencv-python-headless>=4.9.0
+# IFC export pipeline (ifc.py)
+ifcopenshell>=0.8.5,<0.9
+shapely>=2.0.0
+scipy>=1.10
+scikit-image>=0.22

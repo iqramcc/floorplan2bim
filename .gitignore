@@ -1,0 +1,102 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+dist/
+build/
+.next/
+.nuxt/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Java / Kotlin / Android
+*.class
+target/
+*.jar
+*.war
+.gradle/
+local.properties
+
+# Env files
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Logs
+*.log
+logs/
+
+# Misc
+tmp/
+.tmp/
+coverage/
+
+# Hackathon
+problem1_hackathon/*
+problem1_floorplan/
+problem1_floorplan.zip
+
+# Build artefacts
+cache/
+
+# Generated data
+*.lmdb
+*.ifc
+
+
+# Datasets (CC-BY-NC-SA — never redistribute; rebuild from Zenodo instead)
+data/
+*.zip
+
+# Experiment outputs are retained, except logs and caches.
+
+# Local credentials, agent settings, and tools
+.aws
+.codex/
+.agents/
+.tools/
+
+# Runtime training dashboard state
+checkpoints/**/.dashboard/
+checkpoints/**/*.lock
+checkpoints/**/*.launch.json
+
+# Duplicate archive: extracted checkpoints are stored through Git LFS
+/trained_model.tar.gz
+
+# Local sample images copied from the dataset
+/sample_floorplans/
+
+# Regenerable geometry-validation renders (scripts/geometry_validation.py, ~170 MB)
+outputs/geometry_validation/
+
+# Reproducible evaluation intermediates; compact reports stay under results/.
+outputs/hackathon/
+outputs/val-evaluation/
+outputs/abstract-evidence/

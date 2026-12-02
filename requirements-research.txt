@@ -1,0 +1,8 @@
+# Optional geometry/evaluation/test dependencies, alongside training extras.
+shapely>=2.0
+ifcopenshell==0.8.5
+ifctester==0.8.5
+pytest>=8
+opencv-python-headless>=4.9
+scipy>=1.10
+matplotlib>=3.7

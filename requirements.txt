@@ -1,0 +1,36 @@
+# Core ML stack for training and inference (src/).
+#
+# Verified working on Python 3.14 + CUDA 12.8 (RTX 4060). The previous pin of
+# torch==2.5.1+cu121 cannot be installed on Python 3.13+ — no cp313/cp314 wheels
+# exist for it; torch >= 2.9 is the first series that ships them.
+#
+# Default PyPI torch wheels on Linux already bundle CUDA. For a specific CUDA
+# build (or CPU-only), install torch/torchvision first from the PyTorch index:
+#   pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cu128
+#   pip install torch==2.9.1 torchvision==0.24.1 --index-url https://download.pytorch.org/whl/cpu
+# then `pip install -r requirements.txt` for the rest.
+
+torch==2.9.1
+torchvision==0.24.1
+
+# Backbone. HRNet-W32 comes from timm — this was missing from every requirements
+# file even though src/model.py cannot import without it.
+timm==1.0.29
+huggingface-hub>=0.35
+safetensors==0.8.0
+
+# Data pipeline
+numpy==2.5.3
+pillow==12.3.0
+lmdb==2.3.0
+opencv-python-headless==5.0.0.93
+tqdm==4.70.1
+
+# Metrics / analysis
+scipy==1.18.1
+scikit-image==0.26.0
+matplotlib==3.11.2
+
+# Geometry + BIM export (ifc.py, src/bim_metrics.py)
+shapely==2.1.2
+ifcopenshell==0.8.5

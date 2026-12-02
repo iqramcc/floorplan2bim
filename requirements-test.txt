@@ -1,0 +1,4 @@
+# Test additions, after training/research/web dependencies.
+httpx>=0.28
+# Browser tests additionally need desktop Chrome or a Playwright Chromium install.
+playwright>=1.50

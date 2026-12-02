@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FloorplanNet – Segmentation Viewer</title>
+  <link rel="stylesheet" href="/static/style.css?v=7">
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Toolbar ── -->
+  <header id="toolbar">
+
+    <div class="tb-group">
+      <span class="app-brand">FloorplanNet</span>
+      <span class="sep"></span>
+      <button id="btn-dataset" class="btn upload-btn">Select CubiCasa</button>
+      <label class="btn" title="Upload another floorplan image">
+        Upload file
+        <input id="file-input" type="file" accept="image/*" hidden>
+      </label>
+      <span id="status-text">No image loaded</span><span id="model-status" style="margin-left:12px;font-size:11px;color:#94a3b8">Checking model…</span>
+    </div>
+
+    <div class="tb-group tb-center">
+      <button id="btn-zoom-in"  title="Zoom in (scroll wheel)">+</button>
+      <button id="btn-zoom-out" title="Zoom out (scroll wheel)">−</button>
+      <button id="btn-fit"      title="Fit image to viewport">Fit</button>
+      <button id="btn-100"      title="Reset to 100% zoom">100%</button>
+      <span class="sep"></span>
+      <button id="btn-undo"     title="Undo last edit (Ctrl+Z)">↩ Undo</button>
+      <button id="btn-redo"     title="Redo last edit (Ctrl+Shift+Z)">↪ Redo</button>
+    </div>
+
+    <div class="tb-group tb-right">
+      <label class="toggle-lbl" title="Show/hide element polygons">
+        <input type="checkbox" id="tog-elements" checked> Elements
+      </label>
+      <label class="toggle-lbl" title="Show/hide room fills">
+        <input type="checkbox" id="tog-rooms" checked> Rooms
+      </label>
+      <label class="toggle-lbl" title="Show/hide background image">
+        <input type="checkbox" id="tog-image" checked> Image
+      </label>
+      <label class="toggle-lbl" title="Show/hide segmentation heatmap">
+        <input type="checkbox" id="tog-heatmap" checked> Heatmap
+      </label>
+      <span class="sep"></span>
+      <label class="toggle-lbl" title="Experimental tiling; whole-image mode matches the default training recipe">
+        <input type="checkbox" id="tog-sliding"> Sliding
+      </label>
+      <span class="sep"></span>
+      <label class="toggle-lbl" title="Fit supported wall runs and align doors/windows. Re-run to apply a changed setting.">
+        <input type="checkbox" id="tog-repair" checked> Symbolic repair
+      </label>
+      <button id="btn-rerun" disabled title="Reprocess the uploaded image; replaces current polygon edits">Re-run</button>
+      <button id="btn-export-json" title="Download canonical polygon JSON">↓ JSON</button>
+      <button id="btn-export"      title="Generate IFC on the server and download it">↓ Export IFC</button>
+      <button id="btn-view-3d"     title="Preview current polygons in 3D; exported IFC may differ after geometry repair">3D Preview</button>
+    </div>
+
+  </header>
+
+  <div id="pipeline-status" role="status" style="padding:8px 16px;background:#172033;color:#cbd5e1;font-size:12px">Selected: segmentation → vectors → symbolic repair. Upload a floorplan to run.</div>
+
+  <!-- ── Main area ── -->
+  <div id="main">
+
+    <!-- Canvas -->
+    <div id="canvas-wrap">
+      <canvas id="c"></canvas>
+      <img id="heatmap-img" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0.75;z-index:5;display:none;" alt="">
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p id="loading-msg">Running inference&hellip;</p>
+      </div>
+      <div id="hint">Upload a floorplan image to begin</div>
+    </div>
+
+    <!-- Properties + Layers panel -->
+    <aside id="props-panel">
+
+      <!-- Tab bar -->
+      <div class="panel-tabs">
+        <button class="panel-tab active" data-tab="props">Properties</button>
+        <button class="panel-tab"        data-tab="layers">Layers</button>
+      </div>
+
+      <!-- ── PROPERTIES TAB ── -->
+      <div id="tab-props" class="tab-content">
+        <div id="no-sel-msg">
+          <p>Click a polygon on the canvas<br>to view and edit its properties.</p>
+        </div>
+
+        <div id="sel-props" class="hidden">
+          <div class="prop-header">
+            <span id="ph-type-badge" class="type-badge">wall</span>
+            <span id="ph-title">Properties</span>
+          </div>
+
+          <p id="repair-info" class="repair-info" role="status"></p>
+
+          <!-- Label -->
+          <section>
+            <h4>Label</h4>
+            <input type="text" id="p-label" placeholder="Polygon label">
+          </section>
+
+          <!-- Appearance -->
+          <section id="window-levels" class="hidden">
+            <h4>Window levels (metres)</h4>
+            <p>Assumed until edited. Wall height: 3 m. Header material remains above the head; no structural beam design is inferred.</p>
+            <div class="row">
+              <div class="field"><label for="p-sill">Sill above floor</label><input id="p-sill" type="number" min="0" max="3" step="0.05"></div>
+              <div class="field"><label for="p-head">Head above floor</label><input id="p-head" type="number" min="0" max="3" step="0.05"></div>
+            </div>
+          </section>
+          <section>
+            <h4>Appearance</h4>
+            <div class="row">
+              <div class="field">
+                <label>Fill color</label>
+                <input type="color" id="p-color">
+              </div>
+              <div class="field">
+                <label>Opacity <span id="p-opacity-val">30%</span></label>
+                <input type="range" id="p-opacity" min="0" max="100" value="30">
+              </div>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <div class="field">
+                <label>Stroke width</label>
+                <input type="number" id="p-stroke-w" min="0" max="10" step="0.5" value="1.5">
+              </div>
+            </div>
+          </section>
+
+          <!-- Transform -->
+          <section>
+            <h4>Transform <small>(image px)</small></h4>
+            <div class="row">
+              <div class="field">
+                <label>X (bbox left)</label>
+                <input type="number" id="p-x" step="1">
+              </div>
+              <div class="field">
+                <label>Y (bbox top)</label>
+                <input type="number" id="p-y" step="1">
+              </div>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <div class="field">
+                <label>Width</label>
+                <input type="number" id="p-w" step="1" min="1">
+              </div>
+              <div class="field">
+                <label>Height</label>
+                <input type="number" id="p-h" step="1" min="1">
+              </div>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <div class="field">
+                <label>Rotation (°)</label>
+                <input type="number" id="p-rot" step="1" min="-180" max="180" value="0">
+              </div>
+            </div>
+          </section>
+
+          <!-- Vertices -->
+          <section id="verts-section">
+            <h4>Vertices <small>(x, y in image px)</small></h4>
+            <div id="verts-list"></div>
+            <button id="btn-add-vert" class="small-btn" style="margin-top:6px">+ Add vertex</button>
+          </section>
+
+          <!-- Relative position -->
+          <section id="rel-pos-section">
+            <h4>Relative Position</h4>
+            <div id="rel-pos-info" class="info-box">Shift+Click another polygon to compare distances.</div>
+          </section>
+
+          <!-- Metadata -->
+          <section>
+            <h4>Metadata</h4>
+            <div class="row">
+              <div class="field">
+                <label>Type</label>
+                <input type="text" id="p-type" readonly>
+              </div>
+              <div class="field">
+                <label>Semantic class</label>
+                <select id="p-class"></select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <div class="field">
+                <label>Area (px²)</label>
+                <input type="text" id="p-area" readonly>
+              </div>
+            </div>
+          </section>
+
+          <button id="btn-delete" class="danger-btn" style="margin-top:12px;width:100%">Delete Polygon</button>
+        </div>
+      </div><!-- /tab-props -->
+
+      <!-- ── LAYERS TAB ── -->
+      <div id="tab-layers" class="tab-content hidden">
+
+        <!-- Elements group -->
+        <div class="layer-group">
+          <div class="layer-group-hdr">
+            <label class="lg-master-toggle">
+              <input type="checkbox" id="lg-elements" checked>
+              <strong>Elements</strong>
+            </label>
+            <span class="lg-count" id="lg-elements-count">0</span>
+            <div class="lg-bulk">
+              <button class="small-btn" id="lg-elements-all"  title="Show all elements">All</button>
+              <button class="small-btn" id="lg-elements-none" title="Hide all elements">None</button>
+            </div>
+          </div>
+          <div id="layer-list-elements" class="layer-list"></div>
+        </div>
+
+        <!-- Rooms group -->
+        <div class="layer-group">
+          <div class="layer-group-hdr">
+            <label class="lg-master-toggle">
+              <input type="checkbox" id="lg-rooms" checked>
+              <strong>Rooms</strong>
+            </label>
+            <span class="lg-count" id="lg-rooms-count">0</span>
+            <div class="lg-bulk">
+              <button class="small-btn" id="lg-rooms-all"  title="Show all rooms">All</button>
+              <button class="small-btn" id="lg-rooms-none" title="Hide all rooms">None</button>
+            </div>
+          </div>
+          <div id="layer-list-rooms" class="layer-list"></div>
+        </div>
+
+      </div><!-- /tab-layers -->
+
+    </aside>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<dialog id="dataset-dialog" aria-labelledby="dataset-title">
+  <form method="dialog" class="dataset-heading">
+    <h2 id="dataset-title">CubiCasa floorplans</h2>
+    <button aria-label="Close dataset picker">Close</button>
+  </form>
+  <div class="dataset-filters">
+    <label>Split <select id="dataset-split">
+      <option value="val">Validation</option>
+      <option value="train">Training</option>
+      <option value="test">Test</option>
+    </select></label>
+    <label>Find a plan <input id="dataset-search" type="search" placeholder="Category or plan number"></label>
+  </div>
+  <div class="dataset-body">
+    <select id="dataset-list" size="12" aria-label="CubiCasa plans"></select>
+    <img id="dataset-preview" alt="Selected floorplan preview" hidden>
+  </div>
+  <p id="dataset-message" role="status"></p>
+  <button id="dataset-load" disabled>Run selected plan</button>
+</dialog>
+
+<div id="tooltip" class="hidden"></div>
+
+<script src="/static/vendor/fabric.min.js"></script>
+<script src="/static/app.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Dashboard and upload support for its linked web2 editor.
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2,<3
+python-multipart>=0.0.9

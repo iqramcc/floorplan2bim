@@ -1,0 +1,10 @@
+# Portable training extras. Install torch + matching torchvision for your
+# desktop CUDA/Python first (or JetPack on Jetson); these extras do not replace them.
+# Ranges are a setup starting point; the launcher records resolved packages.
+timm>=1.0,<1.1
+huggingface-hub>=0.35
+safetensors>=0.4
+numpy>=1.26
+pillow>=10
+lmdb>=1.4
+tqdm>=4.66

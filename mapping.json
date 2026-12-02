@@ -1,0 +1,140 @@
+{
+  "LivingRoom": {
+    "IfcEntity": "IfcSpace",
+    "Name": "LivingRoom",
+    "PredefinedType": null,
+    "ObjectType": "LIVING",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "LIVING"
+      }
+    }
+  },
+  "Bedroom": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Bedroom",
+    "PredefinedType": null,
+    "ObjectType": "BEDROOM",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "SLEEPING"
+      }
+    }
+  },
+  "Kitchen": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Kitchen",
+    "PredefinedType": null,
+    "ObjectType": "KITCHEN",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "KITCHEN"
+      }
+    }
+  },
+  "Bath": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Bath",
+    "PredefinedType": null,
+    "ObjectType": "BATH",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "SANITARY"
+      }
+    }
+  },
+  "Entry": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Entry",
+    "PredefinedType": null,
+    "ObjectType": "ENTRY",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "CIRCULATION"
+      }
+    }
+  },
+  "Lobby": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Entry",
+    "PredefinedType": null,
+    "ObjectType": "LOBBY",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "CIRCULATION"
+      }
+    }
+  },
+  "Balcony": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Balcony",
+    "PredefinedType": null,
+    "ObjectType": "BALCONY",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "OUTDOOR"
+      }
+    }
+  },
+  "Outdoor": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Outdoor",
+    "PredefinedType": null,
+    "ObjectType": "OUTDOOR",
+    "Psets": {
+      "Pset_SpaceCommon": {
+        "OccupancyType": "OUTDOOR"
+      }
+    }
+  },
+  "Undefined": {
+    "IfcEntity": "IfcSpace",
+    "Name": "Undefined",
+    "PredefinedType": null,
+    "ObjectType": "UNDEFINED",
+    "Psets": {}
+  },
+  "External": {
+    "IfcEntity": "IfcWall",
+    "Name": "WALL",
+    "PredefinedType": "SOLIDWALL",
+    "ObjectType": null,
+    "Psets": {
+      "Pset_WallCommon": {
+        "IsExternal": true
+      }
+    }
+  },
+  "Internal": {
+    "IfcEntity": "IfcWall",
+    "Name": "WALL",
+    "PredefinedType": "SOLIDWALL",
+    "ObjectType": null,
+    "Psets": {
+      "Pset_WallCommon": {
+        "IsExternal": false
+      }
+    }
+  },
+  "Window": {
+    "IfcEntity": "IfcWindow",
+    "Name": "WINDOW",
+    "PredefinedType": null,
+    "ObjectType": null,
+    "Psets": {}
+  },
+  "Door": {
+    "IfcEntity": "IfcDoor",
+    "Name": "DOOR",
+    "PredefinedType": null,
+    "ObjectType": null,
+    "Psets": {}
+  },
+  "Wall": {
+    "IfcEntity": "IfcWall",
+    "Name": "WALL",
+    "PredefinedType": "SOLIDWALL",
+    "ObjectType": null,
+    "Psets": {}
+  }
+}
